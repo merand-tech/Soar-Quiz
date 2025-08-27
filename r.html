@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soar Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-image: url('https://cdn.pixabay.com/photo/2016/11/29/07/19/clouds-1868060_1280.jpg');
+            background-size: cover;
+            font-family: 'Patrick Hand', cursive; /* Handwriting-style font */
+            color: #333;
+            text-align: center; /* Center the text */
+            height: 100vh; /* Full height */
+            display: flex; /* Flexbox for centering */
+            flex-direction: column; /* Column layout */
+            justify-content: center; /* Center vertically */
+        }
+        h1 {
+            font-size: 3.5rem; /* Font size for the title */
+        }
+        h2 {
+            font-size: 3rem; /* Font size for questions */
+        }
+        .option {
+            background-color: #ffffff;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 1rem; /* Adjusted padding */
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+            font-size: 1.5rem; /* Font size for options */
+        }
+        .option:hover {
+            background-color: #f3f4f6;
+            border-color: #3b82f6;
+        }
+        .option.selected {
+            background-color: #3b82f6;
+            color: white;
+        }
+        #results-container {
+            font-size: 2rem; /* Font size for results */
+        }
+        #animation-container {
+            margin-top: 20px;
+            font-size: 1.5rem; /* Font size for animation text */
+        }
+        button {
+            font-size: 1.5rem; /* Font size for buttons */
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet"> <!-- Link to handwriting font -->
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="font-bold">How well do you know Soar?</h1>
+            <button id="start-btn" class="mt-4 px-8 py-4 bg-purple-600 text-white rounded-lg">Start Quiz</button>
+        </header>
+
+        <div id="quiz-container" class="hidden">
+            <div id="question-container">
+                <h2 id="question-text" class="font-semibold mb-6"></h2>
+                <div id="options-container" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <div id="results-container" class="hidden text-center">
+            <h2>Your Score: <span id="final-score">0</span></h2>
+            <div id="animation-container"></div>
+            <button id="reward-btn" class="mt-4 px-8 py-4 bg-green-600 text-white rounded-lg">Get Reward</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is the main purpose of narrative text?",
+                options: ["To describe how something works", "To entertain and tell a story", "To give instructions", "To present an argument"],
+                answer: "To entertain and tell a story"
+            },
+            {
+                question: "Which one is NOT a typical element of fantasy text?",
+                options: ["Talking animals", "Realistic school events", "Magical powers", "Imaginary creatures"],
+                answer: "Realistic school events"
+            },
+            {
+                question: "What is the generic structure of a narrative text?",
+                options: ["Orientation – Complication – Resolution", "Title – Summary – Details", "Introduction – Report – Conclusion", "Goal – Steps – Result"],
+                answer: "Orientation – Complication – Resolution"
+            },
+            {
+                question: "What is the definition of fantasy text?",
+                options: ["A text that explains facts and data", "A story based on real-life experiences", "A story with magical, unreal, or supernatural elements", "A text that describes a process"],
+                answer: "A story with magical, unreal, or supernatural elements"
+            },
+            {
+                question: "Which sentence is an example of fantasy?",
+                options: ["I rode my bike to school this morning.", "The cat flew to the moon and made friends with a star.", "We had English class at 9 a.m.", "My father cooked fried rice last night."],
+                answer: "The cat flew to the moon and made friends with a star."
+            },
+            {
+                question: "Who are the two main characters in the short film 'Soar'?",
+                options: ["A scientist and a robot", "A girl and a tiny pilot", "A boy and a talking bird", "An alien and a farmer"],
+                answer: "A girl and a tiny pilot"
+            },
+            {
+                question: "What problem did the tiny pilot have in the story?",
+                options: ["He lost his wings", "His aircraft was broken", "He was afraid of heights", "He got lost in the clouds"],
+                answer: "His aircraft was broken"
+            },
+            {
+                question: "What lesson can we learn from 'Soar'?",
+                options: ["Never talk to strangers", "Always work alone", "Help others and don’t give up", "Fly only when the sky is clear"],
+                answer: "Help others and don’t give up"
+            },
+            {
+                question: "What does the girl use to fix the tiny pilot’s aircraft?",
+                options: ["Magic powder", "Her drawing and engineering skills", "A smartphone", "Glue and candy"],
+                answer: "Her drawing and engineering skills"
+            },
+            {
+                question: "What sound does his aircraft make when it flies?",
+                options: ["Vrrrrmmmm", "Pip pip pip pip", "Bzzzzzzip", "Fiungggggg"],
+                answer: "Vrrrrmmmm"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+        document.getElementById('reward-btn').addEventListener('click', () => {
+            window.location.href = "https://drive.google.com/drive/folders/1xjKlpu-iUzxhwFM3FhWefTW1fHnPDtrw";
+        });
+
+        function startQuiz() {
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('start-btn').classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            // Shuffle options
+            const shuffledOptions = question.options.sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.textContent = option;
+                optionElement.className = 'option';
+                optionElement.addEventListener('click', () => selectOption(option));
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        function selectOption(selectedOption) {
+            if (selectedOption === quizData[currentQuestion].answer) {
+                score++;
+            }
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+
+            // Animation based on score
+            const animationContainer = document.getElementById('animation-container');
+            if (score < 6) {
+                animationContainer.innerHTML = '<div class="cloud-animation">The clouds cracked.. Were you even here when the story was told?</div>';
+            } else if (score === 6) {
+                animationContainer.innerHTML = '<div class="gate-animation">You\'ve tried.. and the skies noticed. but not all gates open at once.</div>';
+            } else {
+                animationContainer.innerHTML = '<div class="success-animation">You\'ve made it! By listening, you\'ve unlocked the skies above.</div>';
+            }
+        }
+    </script>
+</body>
+</html>
